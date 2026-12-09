@@ -1,0 +1,5 @@
+name: "agent_memory_system"
+title: "Agent Memory System"
+description: "Run a durable agent memory with one source file, fixed entry IDs, recall triggers, five local ledgers, a hard gate before irreversible actions, and checksummed backups."
+category: "Work and knowledge"
+include_in_prompt: false

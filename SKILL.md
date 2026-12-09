@@ -1,0 +1,59 @@
+# Agent Memory System
+
+## Keep one source of truth
+
+- Keep all durable memory in one local file named `MEMORY.md` in the workspace root and treat it as the only source of truth.
+
+- Sync mirrors outward only, into a database, a spreadsheet or a cloud note, and never write a mirror back into `MEMORY.md`.
+
+- Resolve any conflict between copies in favor of `MEMORY.md` and record the conflict in the mistake log.
+
+- Keep `MEMORY.md` lean enough to load in full and move detail into per-topic files, leaving a pointer line in the entry.
+
+## Give every entry a fixed ID and a recall trigger
+
+- Assign each new entry the next unused ID in the form `m-NNN` and write it into the entry as an HTML comment marker.
+
+- Never change an ID when an entry is renamed, merged or slimmed, and never reuse the ID of a deleted entry.
+
+- Write a recall trigger into every entry, one short clause that names the situation in which the entry should come back to mind.
+
+- Add "see also" pointers between related entries so finding one entry surfaces its neighbours.
+
+- Correct a wrong entry in place and keep the ID, then note the correction in the daily log so the old claim does not stay active anywhere.
+
+- Scan new entries for secrets and personal identifiers before writing, and leave the entry unwritten when the scan hits.
+
+## Keep five ledgers beside the memory file
+
+- Keep five ledgers in one local SQLite database, as `references/five-ledgers.md` describes: a memory index, a rule book, a task board, a mistake log and a skill registry.
+
+- Check the matching ledger before starting a task: rules and rulings in the rule book, waiting items in the task board, skill usage in the skill registry, past lessons in the mistake log, facts in `MEMORY.md`.
+
+- Log a new standing rule in the rule book in the same turn the user sets it, and log any item that enters a waiting state in the task board in the same turn.
+
+- Sync `MEMORY.md` into the database on a short silent schedule and store a verification code on every row.
+
+## Gate irreversible actions on memory
+
+- Check the relevant memory entries and past communications before any irreversible action, such as sending a message for the user, spending money, or deleting or overwriting their files.
+
+- Treat the check as a hard gate in the workflow, not as a reminder, and stop the action when the check surfaces a conflicting instruction.
+
+- Register a mistake in the mistake log in the same turn it is found, whether the user caught it or a self-check did.
+
+## Protect copies with checksums and backups
+
+- Keep a signed hash manifest over the synced file set and a verification code on each database row, following `references/integrity.md`.
+
+- Treat any checksum mismatch as suspected tampering: stop, report it to the user, and never overwrite or restore on your own.
+
+- Back up daily, keep the last several copies locally and one copy off site.
+
+- Run a replacement component in parallel with the old one for a set observation period before retiring the old one, and let the user decide the retirement.
+
+## Available connectors
+
+- Use `muse.connector_search` to find other connectors and `muse.skill_search` to find related skills.
+
+- If nothing here fits, look on the web for a maintained API or MCP server and set it up with [Custom Connectors and MCPs](/opt/muse/skills/custom-connector-setup/SKILL.md), or build a custom connector.
