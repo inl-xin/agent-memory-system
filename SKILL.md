@@ -57,3 +57,7 @@
 - Use `muse.connector_search` to find other connectors and `muse.skill_search` to find related skills.
 
 - If nothing here fits, look on the web for a maintained API or MCP server and set it up with [Custom Connectors and MCPs](/opt/muse/skills/custom-connector-setup/SKILL.md), or build a custom connector.
+
+## V2.1 增补（2026-12-13 落地，R-042~R-044）
+
+权威等级（最新指令>源头/规则集>AGENTS/TOOLS>人物页>日志/综述，日志无现行效力）；指令三分类（普通/临时例外/长期变更，临时授权不扩成长规矩）；冲突裁决顺序；任务收尾五项登记检查；预算门禁（90% 先释放等量、100% 禁直写、同步复核报警）；保护清单（台账 protection_list，只记 ID）与三级恢复（确认降级才自动恢复/原因不明只报警/版本冲突停手）；同步脚本文件锁+源指纹+保护缺失检测；每月召回测试（检索+规则执行）与本地/异地隔离恢复演练（T-017），一月验收 T-018。细则见五册手册第 6 节。

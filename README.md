@@ -1,66 +1,45 @@
-# Agent Memory System
+# Agent 记忆系统
 
-A durable long-term memory method for AI agents, packaged as a Muse skill.
+一套给 AI Agent 用的长期记忆方法，打包成一个可复用的技能。
 
-The short version: one local file is the only source of truth, every memory
-entry carries a fixed ID that never changes, every entry states when it should
-be recalled, five small ledgers beside the memory file track rules, waiting
-items, mistakes and skills, irreversible actions are gated on a memory check,
-and every synced copy carries a checksum so tampering is detected instead of
-silently absorbed.
+一句话版本：一个本地文件是唯一事实源，每条记忆带终身不变的固定 ID，每条记忆写明「何时想起」，记忆文件旁有五本小台账管规矩、等待事项、错误和技能，不可逆动作前强制查记忆，每份同步副本带校验码，篡改会被发现而不是被悄悄吸收。
 
-## Why
+## 为什么需要它
 
-Agent memory usually fails in boring ways. An automatic cleanup quietly
-rewrites or demotes an entry. The same fact gets stored twice and the copies
-drift apart. A sync renames a title and orphans the row. A copy gets edited
-somewhere else and nobody knows which version is real. This method is built
-to make each of those failures structurally impossible, or at least loud.
+Agent 的记忆通常死在无聊的地方：自动整理悄悄改写或降级了一条记忆；同一事实存了两份、副本慢慢漂移；同步时改了标题、台账行变孤儿；副本在别处被编辑，没人知道哪个版本是真的。这套方法的目标是让这些失效在结构上不可能发生，或者至少发生时足够响。
 
-## The method
+## 方法六条
 
-1. **One source of truth.** A single local file, `MEMORY.md`. Everything else
-   (a database, a spreadsheet, a cloud note) is a mirror. Mirrors sync outward
-   only and never write back. When copies disagree, the local file wins.
-2. **Fixed IDs.** Every entry gets an ID such as `m-001` at birth. IDs never
-   change and are never reused after deletion. Renames and merges are ordinary
-   field updates because sync reconciles by ID, not by title.
-3. **Recall triggers.** Every entry states when it should be recalled, in one
-   line: the situation that should bring it back to mind. Entries also link to
-   related entries with "see also" pointers. A memory with no trigger is a
-   memory that will never fire when it matters.
-4. **Five ledgers.** Beside the memory file, five small ledgers live in a
-   local SQLite database: the memory index, the rule book (decisions and
-   standing rules, one record each), the task board (everything waiting on
-   something), the mistake log, and the skill registry. Before starting work,
-   check the ledger that matches the task type.
-5. **A hard gate before irreversible actions.** Before sending a message for
-   the user, spending money, or deleting or overwriting anything, check the
-   relevant memory entries and past communications first. This is a circuit in
-   the workflow, not a reminder that depends on remembering.
-6. **Checksums and backups.** Synced copies carry per-row verification codes
-   and the file set carries a signed hash manifest. A mismatch is treated as
-   suspected tampering: stop, report, never silently overwrite or restore.
-   Back up daily, keep several local copies and one off-site copy. When
-   replacing a component, run the old and new in parallel for a while before
-   retiring the old one.
+1. **一个源头。** 本地文件 `MEMORY.md` 是唯一事实源。其他一切（数据库、表格、云笔记）都是副本，只许往外同步、不许反向写回。副本冲突时以本地文件为准。
+2. **固定 ID。** 每条记忆出生时领一个 ID，如 `m-001`，终身不变，删掉也不回收。改名、合并都是普通字段更新，因为同步按 ID 对账、不按标题。
+3. **何时想起。** 每条记忆用一句话写明触发场景：什么情况下应该想起它。相关条目互加「参见」指针。没有触发条件的记忆，关键时刻永远不会被想起。
+4. **五册台账。** 记忆文件旁放五本小台账（本地 SQLite）：记忆库（记忆索引）、规则集（长期规矩与裁决，一条一行）、任务栏（一切等待事项）、错题本（错误与防再犯）、技能书（技能状态与变更）。接活开工前按任务类型查对应册子。
+5. **不可逆动作硬门禁。** 代用户发消息、花钱、删除或覆盖任何东西之前，先查相关记忆条目与历史沟通。这是流程里的电路，不是靠想起来才做的提醒。
+6. **校验与备份。** 同步副本逐行带校验码，文件集带签名哈希清单。对不上按疑似篡改处理：停手、汇报、绝不擅自覆盖或恢复。每日备份，本地多份加异地一份。换组件时新旧并行跑一阵再退役旧的。
 
-## Layout of this repo
+## 仓库结构
 
-- `SKILL.md` holds the skill instructions an agent follows.
-- `skill.yaml` is the skill descriptor.
-- `templates/MEMORY.md` is a starter memory file with the entry format.
-- `references/five-ledgers.md` describes the five ledgers and the check-first
-  routing.
-- `references/integrity.md` describes the checksum, backup and migration
-  rules.
+- `SKILL.md`：Agent 执行的技能指令。
+- `skill.yaml`：技能描述文件。
+- `templates/MEMORY.md`：记忆文件模板，含条目格式。
+- `references/five-ledgers.md`：五册台账与接活路由。
+- `references/integrity.md`：校验、备份与迁移规矩。
+- `references/no-code-variants.md`：无本地文件系统的 Agent 变体——豆包+飞书多维表格、WorkBuddy+腾讯文档，五册变五张云表。
 
-## Use it
+## 治理层（V2.1）
 
-Copy this folder into your agent's skills directory (for Muse,
-`~/workspace/custom-skills/agent_memory_system/`), keep `MEMORY.md` in your
-workspace root, and create the ledgers database the first time the skill runs.
+方法跑了一阵后暴露的是执行缺口、不是设计缺口：规矩写了但登记靠 Agent 自觉，后台整理可能静默降级条目，也没人验证记忆到底有没有被想起。治理层补五件：
 
-## License
+- **权威等级。** 用户最新指令 > 记忆文件/规则集 > 操作手册 > 人物页 > 每日日志（历史记录，无现行效力）。指令分普通任务、临时例外、长期变更三类；临时授权绝不悄悄变成长期规矩。
+- **收尾五项检查。** 任务收尾查：新事实、新规矩、等待事项、错误、技能变更。有待处理项就不算完成。
+- **预算门禁。** 常驻记忆文件有字符预算。超过 90%，新增必须先释放至少等量空间；到 100% 禁止直接写入。
+- **保护清单。** 一份关键条目 ID 短名单，每次同步检测。确认是后台降级才可自动恢复；原因不明只报警；版本冲突停手询问。绝不因为 ID 缺失就恢复旧文本。
+- **月度验证。** 召回测试（记忆检索加规则执行，含不该触发的负向场景）与本地、异地备份隔离恢复演练。从没恢复过的备份只是希望，不是备份。
+
+## 怎么用
+
+把本目录复制到你的 Agent 技能目录（Muse 为 `~/workspace/custom-skills/agent_memory_system/`），`MEMORY.md` 放工作区根目录，台账数据库在技能首次运行时创建。没有本地文件系统的 Agent 看 `references/no-code-variants.md` 的云表格变体。
+
+## 许可
 
 MIT
