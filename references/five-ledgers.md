@@ -42,6 +42,22 @@ Check the ledger that matches the task before starting:
   full gate from the skill body: memory check, ledger check, and a dry run
   where one exists.
 
+## Field discipline
+
+- Task board status is an enum (`pending | in_progress | blocked | done |
+  cancelled`); detail goes in a note field. `days_waiting` is derived from
+  the start date at scan time, and overdue is a derived flag that never
+  overwrites the status it annotates.
+- Mistake log recurrence is a plain number (0 = first time). Reviews are due
+  on an escalating cadence (7 / 30 / 90 days) and a due review raises a
+  `needs_review` flag in the daily scan instead of waiting for an audit.
+- The skill registry is reconciled against the skills directory by count and
+  name in the daily scan, so a skill created without a registry entry is
+  caught the next morning.
+- A small problem-types table (`PT-01`, `PT-02`, ...) counts how often each
+  failure class recurs across audits; the third occurrence of a class is an
+  architecture task, not another data cleanup.
+
 ## Sync
 
 - Sync `MEMORY.md` and the ledgers into the database every few minutes,

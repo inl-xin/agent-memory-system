@@ -58,6 +58,18 @@
 
 - If nothing here fits, look on the web for a maintained API or MCP server and set it up with [Custom Connectors and MCPs](/opt/muse/skills/custom-connector-setup/SKILL.md), or build a custom connector.
 
+## Keep ledgers from rotting (field discipline)
+
+- Make status fields restricted enums, never free text, and keep human notes in a separate note field. Free-text status is how closed items get misread as open.
+- Derive ages and overdue flags at read or scan time (`days_waiting = today - start_date`); never store a hand-written day count that silently goes stale. Mark overdue as a derived flag instead of overwriting the original status, so pending and in-progress stay distinguishable.
+- Run a lightweight daily scan over date fields only: overdue tasks, due mistake reviews, non-enum statuses, dangling references, and write churn. A weekly deep check (checksums, stale keywords) stays separate; the daily scan exists so a bad state cannot sit unmarked for more than a day.
+- Treat a dangling reference (a synonym, pointer or cross-reference aimed at a closed or deleted entry) as a correctness bug, not untidiness: it fails silently at recall time. Block closing or merging an entry that is still referenced, at write time, and sweep for dangling targets in the daily scan and in any recall exam.
+- Guard history/audit triggers with a dirty-field check so no-op rewrites (whole-row writes where nothing but the timestamp changed) do not flood the history. Alert when daily writes exceed a threshold or the no-op share runs high; classify a write burst before prescribing a fix.
+- Track problem types, not just incidents: give each recurring failure class an ID and a counter. The second occurrence must explain why the first fix did not prevent it; the third stops patching and becomes an architecture task.
+- Escalate review cadence for verified mistake-log entries (7 days, then 30, then 90; a recurrence resets to 7) so the ledger ages more slowly instead of accumulating overdue reviews.
+- Report storage usage, exam pass rate and task recall coverage as separate numbers with separate denominators; never let three different percentages read as one quality score.
+- When a task hits a problem the agent cannot settle alone, consult the strongest available second model at its highest reasoning setting for a reference analysis, then verify and decide locally. The second model's output is input, never the decision, and secrets never leave the machine for it.
+
 ## V2.1 增补（2026-12-13 落地，R-042~R-044）
 
 权威等级（最新指令>源头/规则集>AGENTS/TOOLS>人物页>日志/综述，日志无现行效力）；指令三分类（普通/临时例外/长期变更，临时授权不扩成长规矩）；冲突裁决顺序；任务收尾五项登记检查；预算门禁（90% 先释放等量、100% 禁直写、同步复核报警）；保护清单（台账 protection_list，只记 ID）与三级恢复（确认降级才自动恢复/原因不明只报警/版本冲突停手）；同步脚本文件锁+源指纹+保护缺失检测；每月召回测试（检索+规则执行）与本地/异地隔离恢复演练（T-017），一月验收 T-018。细则见五册手册第 6 节。
