@@ -52,11 +52,9 @@
 
 - Run a replacement component in parallel with the old one for a set observation period before retiring the old one, and let the user decide the retirement.
 
-## Available connectors
+## Finding tools
 
-- Use `muse.connector_search` to find other connectors and `muse.skill_search` to find related skills.
-
-- If nothing here fits, look on the web for a maintained API or MCP server and set it up with [Custom Connectors and MCPs](/opt/muse/skills/custom-connector-setup/SKILL.md), or build a custom connector.
+- Before building anything new, search the agent's existing skills and connectors for a fit; if nothing fits, look for a maintained API or MCP server, or build a small custom connector.
 
 ## Keep ledgers from rotting (field discipline)
 

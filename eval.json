@@ -1,12 +1,39 @@
 {
   "as_of": "2026-12-16",
   "note": "Desensitized measurements from the reference deployment; counts and rates only, no entry content.",
-  "recall_exam": {"positive_probes": 38, "positive_hits": 38, "negative_probes": 10, "negative_false_recalls": 7},
-  "blind_probes": {"probes": 10, "hits": 9, "rotation": "monthly, never added to the exam set"},
-  "false_adoption": {"window_days": 30, "adoptions": 0, "recalls": 53, "rate": 0.0, "target": 0},
-  "resident_budget": {"limit_chars": 3000, "used_chars": 2408, "used_pct": 80.3},
+  "recall_exam": {
+    "positive_probes": 38,
+    "positive_hits": 38,
+    "negative_probes": 10,
+    "negative_false_recalls": 7
+  },
+  "blind_probes": {
+    "probes": 10,
+    "hits": 9,
+    "rotation": "monthly, never added to the exam set"
+  },
+  "false_adoption": {
+    "window_days": 30,
+    "adoptions": 0,
+    "recalls": 53,
+    "rate": 0.0,
+    "target": 0
+  },
+  "resident_budget": {
+    "limit_chars": 3000,
+    "used_chars": 2408,
+    "used_pct": 80.3
+  },
   "recall_latency_ms_avg": 82,
   "demote_guard": "90-day-unused candidates are listed only until the recall log itself is 90 days old; superseded entries may demote immediately",
   "gate_log": "irreversible-action verdicts logged with checked entry IDs",
-  "sync_log": "public/private repo commit pairs with diff file counts recorded per sync"
+  "sync_log": "public/private repo commit pairs with diff file counts recorded per sync",
+  "log_rows": {
+    "gates_log": 1,
+    "false_adoptions": 0,
+    "sync_log": 2,
+    "recall_log": 54
+  },
+  "signature_manifest": "private deployment keeps a signed hash manifest of synced files; verified on each sync, mismatch treated as suspected tampering (manifest itself stays private)",
+  "rerun": "eval/run_eval.py --recall-cmd '<your recall command>' --cases cases.json [--blind blind.json]"
 }

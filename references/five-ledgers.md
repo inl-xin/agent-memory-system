@@ -1,14 +1,13 @@
 # The five ledgers
 
-The ledgers live in one local SQLite database beside the workspace. They are
+The ledgers live in one local SQLite database beside the workspace. The memory source of truth may be that database itself or a local file; pick one, the ledgers reconcile against it by fixed ID either way. They are
 the agent's own working manuals, not deliverables for the user. Reports to the
 user give conclusions and cite ledger numbers as provenance, never links that
 make the user dig through the ledger.
 
 ## The five books
 
-- **Memory index.** A synced index of `MEMORY.md` entries by fixed ID, so
-  sync reconciles by ID and a rename stays an ordinary field update.
+- **Memory ledger.** Memory entries by fixed ID — the full text when the database is the source of truth, a synced index when a file is. Sync reconciles by ID, so a rename stays an ordinary field update.
 - **Rule book.** Standing rules and rulings, one record each, ADR style: the
   background, the alternatives that were rejected, what would overturn the
   rule, and where it is enforced. Numbered R-001 and up.
@@ -30,7 +29,7 @@ Check the ledger that matches the task before starting:
 - Something pending or waiting: the task board.
 - How a skill is used or whether it still applies: the skill registry.
 - A lesson from a similar past failure: the mistake log.
-- A fact or a person: `MEMORY.md` and its per-topic files.
+- A fact or a person: the memory ledger (and its per-topic files when file-sourced).
 
 ## Gate levels
 
@@ -60,7 +59,7 @@ Check the ledger that matches the task before starting:
 
 ## Sync
 
-- Sync `MEMORY.md` and the ledgers into the database every few minutes,
+- Render derived views from the source and reconcile the ledgers every few minutes,
   silently. A sync with no summary does not count as success.
 - Keep one verification code per row, computed as in `integrity.md`. A row
   whose code does not verify is reported, never silently repaired.
