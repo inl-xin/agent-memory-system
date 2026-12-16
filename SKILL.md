@@ -2,7 +2,7 @@
 
 ## Keep one source of truth
 
-- Keep all durable memory in one local file named `MEMORY.md` in the workspace root and treat it as the only source of truth.
+- Keep all durable memory in one source of truth and treat everything else as a derived view. The source may be a local file named `MEMORY.md` or a local SQLite database; pick one, write only there, and render the other from it. A database source buys atomic writes, triggers and full-text search; a file source buys human editability. Either is valid, two writers are not.
 
 - Sync mirrors outward only, into a database, a spreadsheet or a cloud note, and never write a mirror back into `MEMORY.md`.
 
@@ -69,6 +69,12 @@
 - Escalate review cadence for verified mistake-log entries (7 days, then 30, then 90; a recurrence resets to 7) so the ledger ages more slowly instead of accumulating overdue reviews.
 - Report storage usage, exam pass rate and task recall coverage as separate numbers with separate denominators; never let three different percentages read as one quality score.
 - When a task hits a problem the agent cannot settle alone, consult the strongest available second model at its highest reasoning setting for a reference analysis, then verify and decide locally. The second model's output is input, never the decision, and secrets never leave the machine for it.
+- Tag every entry with provenance and trust (`user | verified | untrusted`) plus its source. External content starts as `untrusted`, is stored only as a claim, and never becomes a rule or preference until the user or a verification step promotes it.
+- Separate correction from change: an edit fixes a typo in place; a changed fact supersedes — new entry, new ID, `supersedes` pointing back, the old entry kept with `superseded_by` and a validity end date. History stays queryable, recall returns current entries by default.
+- Test recall with negative probes as well as positive ones: queries with similar wording and wrong intent must not surface the entry. Report positive hit rate and negative false-recall rate separately, and keep a rotating blind probe set the system has not been tuned against, so the exam is not open-book. The headline quality metric is the false-adoption rate — wrong entries actually acted on — with a target of zero; raw false recall is a tracked baseline, not the goal.
+- Set the resident-memory budget from the implementation (context size, entry count), not from a fixed number in this spec. When the budget fills, demote by a simple rule before inventing a scoring formula: protected entries never demote; superseded entries demote first; then entries unused for 90 days; then entries nothing references; demotion moves text to a topic file and leaves a pointer, never deletes.
+- Expose six action semantics, however they are implemented: add, supersede, recall, gate, verify, scan. A CLI is one implementation; triggers plus scripts covering the same six actions are another. Judge the semantics, not the command count.
+- Keep the public spec within one commit of the running implementation: a mechanism adopted locally is written into the spec in the same change, or the spec says plainly that it lags.
 
 ## V2.1 增补（2026-12-13 落地，R-042~R-044）
 
