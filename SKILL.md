@@ -4,11 +4,11 @@
 
 - Keep all durable memory in one source of truth and treat everything else as a derived view. The source may be a local file named `MEMORY.md` or a local SQLite database; pick one, write only there, and render the other from it. A database source buys atomic writes, triggers and full-text search; a file source buys human editability. Either is valid, two writers are not.
 
-- Sync mirrors outward only, into a database, a spreadsheet or a cloud note, and never write a mirror back into `MEMORY.md`.
+- Sync mirrors outward only, into a database, a spreadsheet or a cloud note, and never write a mirror back into the source of truth.
 
-- Resolve any conflict between copies in favor of `MEMORY.md` and record the conflict in the mistake log.
+- Resolve any conflict between copies in favor of the source of truth and record the conflict in the mistake log.
 
-- Keep `MEMORY.md` lean enough to load in full and move detail into per-topic files, leaving a pointer line in the entry.
+- Keep the resident layer (the rendered directory or the file itself) lean enough to load in full; demote detail by the demotion rule below, leaving a pointer line.
 
 ## Give every entry a fixed ID and a recall trigger
 
@@ -20,7 +20,7 @@
 
 - Add "see also" pointers between related entries so finding one entry surfaces its neighbours.
 
-- Correct a wrong entry in place and keep the ID, then note the correction in the daily log so the old claim does not stay active anywhere.
+- Fix a typo in place and keep the ID. A wrong or changed fact is not edited: supersede it (see below) and note the change in the daily log so the old claim does not stay active anywhere.
 
 - Scan new entries for secrets and personal identifiers before writing, and leave the entry unwritten when the scan hits.
 
@@ -28,11 +28,11 @@
 
 - Keep five ledgers in one local SQLite database, as `references/five-ledgers.md` describes: a memory index, a rule book, a task board, a mistake log and a skill registry.
 
-- Check the matching ledger before starting a task: rules and rulings in the rule book, waiting items in the task board, skill usage in the skill registry, past lessons in the mistake log, facts in `MEMORY.md`.
+- Check the matching ledger before starting a task: rules and rulings in the rule book, waiting items in the task board, skill usage in the skill registry, past lessons in the mistake log, facts in the memory ledger.
 
 - Log a new standing rule in the rule book in the same turn the user sets it, and log any item that enters a waiting state in the task board in the same turn.
 
-- Sync `MEMORY.md` into the database on a short silent schedule and store a verification code on every row.
+- Render derived views from the source on a short silent schedule and store a verification code on every synced row.
 
 ## Gate irreversible actions on memory
 
