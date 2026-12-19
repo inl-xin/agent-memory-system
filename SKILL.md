@@ -52,6 +52,15 @@
 
 - Run a replacement component in parallel with the old one for a set observation period before retiring the old one, and let the user decide the retirement.
 
+## Rank recall by fusing channels, not by patching scores
+
+- Run recall as parallel channels that each return a ranked list: keyword/full-text over the ledgers, semantic (embedding) search over memory entries, and exact alias matching. Fuse the lists with Reciprocal Rank Fusion (score = sum of weight / (60 + rank)), giving exact alias hits the highest weight. One fusion rule replaces hand-tuned score bonuses and insert-if-missing patches, which accumulate exam-by-exam and interact unpredictably.
+- Keep a relevance gate on the semantic channel: memory entries below a similarity threshold are dropped from the fused result even when another channel ranked them. Fusion without a gate lets the semantic channel drag unrelated entries into every result set.
+- Return entries with their IDs, never a synthesized answer. The caller needs provenance to cite, verify and gate on; a blended answer hides which entry said what and adds model randomness to a lookup.
+- Judge a ranking change on a fixed exam of positive and negative probes before adopting it, with weights and thresholds fixed in advance, not tuned on the exam. In the reference implementation's 300-case exam (195 positive, 105 negative), RRF fusion moved positive hits 188 to 193 with negative false-recall 76 to 78, and was adopted behind an environment-variable rollback switch.
+- Reject document expansion by default: pre-generating hypothetical questions per entry and prepending them to the embedding text raised all similarities, which diluted the fixed gate (negative false-recall 76 to 84, positives flat) in the same exam. A technique that helps a gateless retrieval pipeline can hurt a gated one; test it in your own pipeline, not on the vendor's benchmark.
+- When any channel fails (embedding service down, index missing), degrade to the remaining channels silently and keep recall working; recall is on the critical path of every task.
+
 ## Finding tools
 
 - Before building anything new, search the agent's existing skills and connectors for a fit; if nothing fits, look for a maintained API or MCP server, or build a small custom connector.
