@@ -1,4 +1,45 @@
-# Agent 记忆系统
+# Agent Memory System
+
+[English](#english) | [中文](#中文)
+
+## English
+
+A long-term memory governance method for AI agents, packaged as a reusable skill. It runs in production every day for a personal agent; this repo is the method, templates and references, not anyone's private memory.
+
+One-line version: one source of truth (a local file or SQLite, pick one), every memory carries a fixed ID for life and states when it should be recalled, five small ledgers sit beside it for rules, pending work, mistakes and skills, irreversible actions check memory first as a hard gate, and every synced copy carries checksums so tampering is detected, never silently absorbed.
+
+### Why
+
+Agent memory usually dies in boring ways: an auto-summary quietly rewrites or downgrades an entry; the same fact lives in two places and the copies drift; a sync renames a title and orphans a ledger row; a copy gets edited elsewhere and nobody knows which version is true. This method makes those failures structurally impossible, or at least loud when they happen.
+
+### The method in six rules
+
+1. **One source.** The single source of truth is either a local `MEMORY.md` or a local SQLite database — pick one, one writer only. Everything else is a derived view: sync out, never write back. On conflict, the source wins.
+2. **Fixed IDs.** Every memory gets an ID at birth (e.g. `m-001`), unchanged for life, never reused after deletion. Renames and merges are ordinary field updates, because sync reconciles by ID, not by title.
+3. **When to recall.** Every entry states its trigger in one line — the situation where it should come to mind — plus cross-references to related entries. A memory without a trigger never surfaces when it matters.
+4. **Five ledgers.** Beside the source sit five small ledgers (local SQLite): memories, rules, pending tasks, mistakes, skills. Before starting work, recall by keyword across all five, then open the ledger that matches the task. The mistake ledger is not decoration: past errors and their prevention rules must actually be applied.
+5. **Hard gate before irreversible actions.** Before messaging on the user's behalf, spending money, or deleting/overwriting anything, check the relevant memories and history first. A circuit in the workflow, not a reminder that depends on the model remembering.
+6. **Checksums and backups.** Synced copies carry per-row checksums; file sets carry signed hash manifests. A mismatch is treated as suspected tampering: stop, report, never quietly overwrite or restore. Daily backups, local plus offsite.
+
+### Governance layer (current version, V3.5)
+
+Running the method exposed execution gaps, not design gaps, so later versions added: an explicit authority hierarchy (latest user instruction > memory/rules > manuals > daily logs) where temporary exceptions never silently become permanent rules; six-slot entry writing (state / trigger / action / boundary / exception / fallback — and the fallback is never invented, because retired rules resurrect through made-up else-branches); trust levels and supersede timelines instead of in-place edits; validity windows enforced at recall time; HMAC seals covering everything recall trusts, plus table-level collection digests that catch silent row deletions; nightly "sleep consolidation" that runs a fixed recall exam (120 cases) before and after, repairs aliases through a candidate gate, and rolls back if the system got worse at remembering; and shadow-forgetting reports that propose decay candidates with evidence but never delete on their own.
+
+The full design history, version by version, is in the Chinese section below — it is the detailed spec. The skill itself (`SKILL.md`) is what an agent executes.
+
+### How to use
+
+Copy this directory into your agent's skills folder, pick your source of truth (file at workspace root, or database inside the workspace), and the ledger database is created on first run. Agents without a local filesystem: see `references/no-code-variants.md` for cloud-table variants.
+
+Hand this repo to your agent and let it set up its own memory governance.
+
+### License
+
+MIT
+
+---
+
+## 中文
 
 一套给 AI Agent 用的长期记忆方法，打包成一个可复用的技能。
 
